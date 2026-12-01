@@ -351,27 +351,70 @@ A script validates the files and expands them, printing the number of valid vari
 
 ## 6. Main screens
 
-1. **Move page / local graph view (main screen).** Current variant in the center with its clip. An attribute bar lets the user flip any single attribute and jump to that sibling variant (works for unmaterialized variants too). Outgoing transitions arranged around it, grouped by target family, expanding to show specific variants. Inferred edges dashed, confirmed edges solid. Toggle for incoming transitions. Tap a neighbour to see the transition clip, tap again to travel there. Tutorials and description below. Breadcrumb trail of where you've been.
-2. **Full map.** Zoomed out view with a "collapse" control (family level, or collapse selected attributes). Filters for difficulty, spin type, plane, timing, direction, position. Option to hide inferred edges and unverified nodes.
-3. **Search.** By name and aliases.
-4. **Submit forms.** Move, transition, confirm transition, tutorial, media, edit.
-5. **My submissions.**
-6. **Moderation queue and flag queue.**
-7. **Help wanted.** Variants and edges that still need a clip.
+1. **Graph view (main screen).** The heart of the app. See 6.1.
+2. **List view (secondary).** The same local neighbourhood as a list of cards grouped by transition technique, one tap away from the graph view. Better for reading descriptions and for accessibility. This is what the current prototype shows.
+3. **Full map.** Zoomed out view with a "collapse" control (family level, or collapse selected attributes). Filters for difficulty, spin type, plane, timing, direction, position. Option to hide inferred edges and unverified nodes.
+4. **Search.** By name and aliases.
+5. **Submit forms.** Move, transition, confirm transition, tutorial, media, edit.
+6. **My submissions.**
+7. **Moderation queue and flag queue.**
+8. **Help wanted.** Variants and edges that still need a clip.
 
-Nice later: path finder, saved sequences/combos, random walk practice mode.
+Nice later: path finder, saved sequences/combos, random walk practice mode, voice commands.
+
+### 6.1 Graph view
+
+**The graph is the main point of the app, not a decoration.** The local graph is the primary way to explore; the list is the fallback.
+
+- The current variant sits in the centre, with its clip. Its neighbours sit around it, grouped by target family or technique so that even a busy node stays readable on a phone. Groups expand on tap.
+- Inferred edges are dashed, confirmed edges solid. A toggle shows incoming edges as well as outgoing.
+- A short summary line under the move ("Wall plane · Lead spin · Dominant hand · One-handed · In front") expands into the attribute switches. Flipping an attribute is itself a move through the graph, and animates like one.
+- **Look before you jump:** tapping a neighbour highlights the edge and opens a panel with the transition's clip, description and a "Go to this move" button. Tapping the neighbour again, or the button, travels.
+- **Navigation must feel juicy.** Moving between nodes is the core interaction and gets real animation work, not a page swap:
+  - the camera glides to the new node, which grows into the centre while the old one shrinks back into the ring;
+  - neighbours that stay neighbours slide to their new positions, new ones spring in, old ones fade out;
+  - the travelled edge draws or pulses along its path;
+  - easing uses springs with a little overshoot; light haptic feedback on phones that support it;
+  - everything respects `prefers-reduced-motion`.
+- The trail of visited nodes stays visible as a faint path, so a sequence builds up on screen.
+- Defaults: opening a family shows its `default_attrs` variant (e.g. wall plane, dominant hand, one-handed, in front). Users can set preferences that change these defaults (e.g. "I mostly spin two-handed").
+
+### 6.2 Clips and practice mode
+
+**Platforms**
+- **YouTube is first-class**, including YouTube Shorts (many flow artists cross-post Reels as Shorts). Its player API supports start and end times, looping and playback speed.
+- **Vimeo** second: start time, looping and speed.
+- **Instagram and TikTok** appear as a tidy card with thumbnail, credit and an "Open in Instagram/TikTok" link. Their embeds can't be controlled from outside: no seeking, no looping, no speed control, and the embedded player is a cross-origin frame the page cannot script. Downloading or re-hosting the video to get around this breaks the platforms' terms and the creators' rights, so the app won't do it. Instead, the submission flow nudges contributors: "Is this clip also on YouTube? Paste that link to get looping and slow motion."
+
+**Clip trimming**
+- Every clip can be cropped to the part that matters. When submitting, the user scrubs a timeline and drags start and end handles; the app stores `start_seconds` and `end_seconds` (already in the media table).
+- One long tutorial video can therefore serve many moves and transitions, each pointing at its own segment.
+- Trimming is supported on YouTube and Vimeo (Vimeo end times enforced by the app's player wrapper).
+
+**Practice mode** (phone propped up at practice)
+- The trimmed clip loops.
+- Slow motion (0.25x, 0.5x, 0.75x).
+- **Mirror** switch that flips the video horizontally, so a clip filmed by a spinner with the other lead hand matches yours.
+- Screen stays awake (Wake Lock API).
+- Large controls, usable from a distance.
+
+**Clips on transitions are optional.** A transition with an approved clip shows as confirmed.
+
+**Offline:** the graph data (moves, transitions, text) is cached so the app works with poor signal. Clips still need a connection.
 
 ---
 
-## 7. Suggested stack
+## 7. Stack
 
-To be decided in the next round of questions. Starting default:
+- **Frontend:** SvelteKit, TypeScript, built as a static site (`adapter-static`).
+- **Graph view:** custom SVG rendering with Svelte springs and transitions for the local graph, since the navigation animation is the core experience and needs full control. A layout library (e.g. d3-force for positions) can help, but rendering and animation stay ours. A WebGL library (Sigma.js or Cytoscape.js) may be used for the full map later, where node counts are large.
+- **Backend / DB / auth:** Supabase (Postgres, auth, row level security), called directly from the static site.
+- **Embeds:** YouTube IFrame Player API and Vimeo Player SDK, wrapped in one clip component that handles trimming, looping, speed and mirroring. Instagram and TikTok as link cards.
+- **Hosting:** GitHub Pages, published from `main` by GitHub Actions. Free, and already live.
+- **Offline:** service worker caching the app and the graph data.
+- **Maintenance:** mostly built by Claude with the project owner reviewing, so the stack favours mainstream, well documented tools.
 
-- **Frontend:** SvelteKit or Next.js, TypeScript.
-- **Graph rendering:** Cytoscape.js. Alternatives: Sigma.js, react-force-graph.
-- **Backend / DB / auth:** Supabase (Postgres, auth, row level security).
-- **Embeds:** each platform's embed URL format or oEmbed. Store only URLs.
-- **Hosting:** Vercel or Netlify.
+**Data ownership.** From Phase 2 the database is the source of truth for everything, including families and templates, so moderators can add moves through the app without touching git. The YAML seed is imported once. A scheduled export writes the content back to the repo for history and backup.
 
 ---
 
@@ -383,8 +426,11 @@ To be decided in the next round of questions. Starting default:
 - Expansion and validation script that reports graph size.
 
 **Phase 1: read-only prototype**
-- Local graph view, move page, embedded clips, search.
-- Data loaded from the seed YAML. No accounts.
+- SvelteKit app on GitHub Pages replacing the current explorer.
+- Animated local graph view (6.1) as the main screen, list view as secondary, search.
+- Clip component with YouTube and Vimeo, trimming, looping, slow motion, mirroring.
+- A few real clips in the seed to prove the clip experience.
+- Data loaded from the seed YAML. No accounts. Offline caching.
 
 **Phase 2: accounts and submissions**
 - Postgres import of the seed, auth, submission forms, duplicate checks, "My submissions".
@@ -394,7 +440,7 @@ To be decided in the next round of questions. Starting default:
 
 **Phase 4: polish and growth**
 - Full map with filters, help wanted list, trusted-user auto-approve, dead link checker, notifications, path finder.
-- Visual design pass: visual identity, graph styling, animations between nodes, polished move pages (section 1.1).
+- Visual design pass: visual identity, graph styling, refined animations, polished move pages (section 1.1).
 - Usability testing of the submission flow with non-technical spinners.
 
 **Phase 5: more props**
@@ -446,14 +492,22 @@ Instead of entering every edge by hand or by template, describe each move by its
 - **Rope dart weave attributes** for v1: plane, spin direction, lead hand, grip, body position.
 - **Non-technical contributors:** submission flows are guided, visual and in plain language. The data model stays behind the scenes, and moderators handle the mapping.
 - **Visual appeal** is a goal. A dedicated design pass comes in Phase 4, but the frontend structure must allow it.
+- **The graph view is the main screen**, with animated, juicy navigation between nodes. The list view is secondary.
+- **Look before you jump:** tapping a neighbour shows the transition first; a second tap travels.
+- **Families have a default variant**, and users can set preferences that change the defaults.
+- **Attribute switches** collapse into a one-line summary that expands on tap.
+- **Clips:** YouTube (including Shorts) first-class, Vimeo second, Instagram and TikTok as link cards. No downloading or re-hosting.
+- **Clip trimming** to a start and end time, set by dragging handles on a timeline.
+- **Practice mode:** looping, slow motion, mirror switch, screen kept awake, large controls.
+- **Transition clips are optional.**
+- **Stack:** SvelteKit static site on GitHub Pages, custom animated SVG graph, Supabase from Phase 2.
+- **Database is the source of truth from Phase 2**, with a scheduled export to git.
+- **Offline caching** of the graph data.
+- **Full map** stays in Phase 4.
 
 ### Open
 - Whether the seed transitions (especially "pass the lead" mid-weave and "change grip") match how people really move between weaves. The research could only read search snippets, not full pages.
 - Next rope dart families to add.
-- Stack choice (section 7).
-- Mobile layout of the local view.
-- Which embed platforms to support, given looping and start/end time limits.
-- Do transitions need their own required clip, or only optional?
 - Trusted-user vouching.
 - Licensing for submitted text (e.g. CC BY-SA) and a clear policy that clips are embeds credited to their creators.
 - Should tutorial creators be able to claim and manage their own entries?
