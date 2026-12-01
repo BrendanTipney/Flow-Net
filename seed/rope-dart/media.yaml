@@ -1,0 +1,31 @@
+# Clips attached to moves and transitions. Loaded from Phase 1.
+#
+# target: a family slug (general clip for the move), or family/attrs_key for
+#         one exact variant.
+# start/end: seconds, to trim a long video down to the part that matters.
+#
+# These were found by web search and have NOT been watched: YouTube could not
+# be opened from the build environment. Check them before trusting them, then
+# set verified: true and fill in start/end.
+
+- target: single-beat-weave
+  kind: video_embed
+  url: https://www.youtube.com/watch?v=_fDKWJLzGDU
+  title: "Rope Dart - Spin the Meteor/Dart on Both Sides"
+  credit: Studio 13 (Jesse)
+  start: null
+  end: null
+  is_primary: true
+  verified: false
+  note: Title suggests spinning on alternating sides, which should be the single-beat weave (figure 8).
+
+- target: single-beat-weave
+  kind: video_embed
+  url: https://www.youtube.com/watch?v=6ywag5ugqVg
+  title: "Basic Rope Dart Spins"
+  credit: unknown
+  start: null
+  end: null
+  is_primary: false
+  verified: false
+  note: Described as the six basic rope dart spins and how to transition between them. Possibly useful for spin direction and plane clips.
