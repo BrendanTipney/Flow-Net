@@ -1,0 +1,17 @@
+{
+  "name": "flow-net",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "expand": "node scripts/expand.ts",
+    "test": "node --test src/**/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3"
+  }
+}

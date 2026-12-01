@@ -1,0 +1,10 @@
+slug: drop-a-beat
+name: Drop a beat
+from_family: two-beat-weave
+to_family: single-beat-weave
+description: |
+  Cross after a single rotation instead of two, then keep one rotation on
+  each side.
+difficulty: 1
+technique_tags: [timing]
+rules: {}

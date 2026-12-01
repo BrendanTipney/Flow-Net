@@ -1,0 +1,10 @@
+slug: pass-the-lead
+name: Pass the lead
+description: |
+  Pass the rope between hands so the other hand takes over as lead
+  ("passing" in the Rope Dart Academy manual), and keep weaving.
+difficulty: 3
+technique_tags: [hand pass]
+rules:
+  lead_hand:
+    map: { dominant: non_dominant, non_dominant: dominant }

@@ -1,0 +1,17 @@
+slug: two-beat-weave
+name: Two-beat weave
+aliases: [2-beat weave, double weave, 4-beat weave (poi counting)]
+description: |
+  The dart makes two full rotations on one side of the body before crossing,
+  then two on the other side. Two beats per side.
+difficulty: 2
+tags: [weave, foundation]
+attribute_space:
+  plane: [wall, wheel]
+  spin_direction: any
+  lead_hand: any
+  grip: any
+  body_position: any
+constraints:
+  - when: { body_position: behind_back }
+    require: { plane: wall }

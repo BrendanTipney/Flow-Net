@@ -1,0 +1,12 @@
+slug: plane-change-via-pivot
+name: Plane change via pivot
+description: |
+  Turn the body a quarter turn so the weave moves from the wall plane to the
+  wheel plane, or back. The spin direction can come out either way depending
+  on which way you turn.
+difficulty: 2
+technique_tags: [pivot, plane change]
+rules:
+  plane:
+    map: { wall: wheel, wheel: wall }
+  spin_direction: any

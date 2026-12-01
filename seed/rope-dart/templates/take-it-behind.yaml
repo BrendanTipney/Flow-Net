@@ -1,0 +1,11 @@
+slug: take-it-behind
+name: Take it behind the back
+description: |
+  Carry the weave round behind the back, or bring a behind-the-back weave
+  back to the front.
+difficulty: 3
+technique_tags: [behind the back]
+when: { plane: wall }
+rules:
+  body_position:
+    map: { front: behind_back, behind_back: front }

@@ -83,7 +83,7 @@ Each prop declares:
 
 For poi in v1 every attribute is `scope: move`, with a `mixed` value where the two hands differ (e.g. one hand wall, one hand wheel). Per-hand scope exists in the model so poi can move to it later without a schema change.
 
-OPEN: the rope dart attribute vocabulary (section 4.1). Rope dart has a single prop, so "per hand" means something different than for two-poi props: it is about which hand is holding or driving, and which side of the body is involved.
+For rope dart, sides are named **lead** (dominant) and **anchor**, following the rope dart community's own convention, not left and right. A left-handed spinner's version of a move is therefore the same node as a right-handed spinner's. Deliberately swapping which hand leads is a separately trained skill, so it is captured by a `lead_hand` attribute (`dominant` / `non_dominant`) and does produce distinct nodes. See `docs/research/rope-dart-vocabulary.md`.
 
 ---
 
@@ -93,7 +93,23 @@ OPEN: the rope dart attribute vocabulary (section 4.1). Rope dart has a single p
 
 The vocabulary is the most important thing to get right up front. It drives variant generation, transition templates, filtering, and a computed state model later. It lives in data (seed YAML, later the `attributes` table), not in code, so it can grow.
 
-Starting attributes (poi shown as the reference set; rope dart set is OPEN):
+**Rope dart (v1, in `seed/rope-dart/prop.yaml`).** Deliberately small; more attributes are added only when a real move needs them.
+
+| Key | Values | Notes |
+|---|---|---|
+| `plane` | wall, wheel | Horizontal plane to be added when a family needs it. |
+| `spin_direction` | wall: `lead`, `anchor`. wheel: `down`, `up` | Rope Dart Academy terms, stored because they don't depend on viewpoint. The UI shows plain labels such as "Forward (down spin)". |
+| `lead_hand` | dominant, non_dominant | |
+| `grip` | one_handed, two_handed | |
+| `body_position` | front, behind_back | |
+
+Each attribute also carries a plain-language `question` and per-value `label` and `help` text, used by the guided submission flow (section 1.1).
+
+Candidates from the research, left out until needed: starting side, rope length, thumb- or pinky-led hand, tethered or not, body turns, body part, wrap count, route, entry direction.
+
+**Beat counting for rope dart is per side.** A single-beat weave is one rotation on each side (the figure 8). A two-beat weave is two rotations on each side. Poi counts across the whole cycle, so the poi names (2-beat, 4-beat) are stored as aliases.
+
+**Poi (reference set for Phase 5):**
 
 - **plane**: wall / wheel / floor / mixed
 - **timing**: same time / split time
@@ -102,7 +118,6 @@ Starting attributes (poi shown as the reference set; rope dart set is OPEN):
 - **position**: where on the body the move happens. `front / behind / overhead / under_leg / ...`. Most families allow only `front`. New values get added as needed.
 - **spin_type**: inspin / antispin / extension / pendulum / etc. Usually part of the family identity (per the family rule), but kept as an attribute for filtering.
 - **beats**: beat count, only for families where it varies.
-- **hand / side**: rope dart only. Exact values OPEN.
 
 Not attributes in v1: the direction the pattern travels around the body, and the direction the body faces. Add them only if a real move needs them.
 
@@ -168,7 +183,12 @@ Plus:
 - an optional `when` filter on source attributes, e.g. a stall transition that only works from split time.
 - a `mirror` flag that swaps left/right and cw/ccw together. For props with `handedness: mirror_equivalent` (poi) mirroring is implicit and the flag is unnecessary.
 
-Attributes not mentioned default to `keep`. Generated targets that break the target family's constraints are dropped.
+Expansion details (as implemented in `src/model/expand.ts`):
+- Attributes not mentioned default to `keep`, or to `any` if the source family doesn't have that attribute.
+- A `map` leaves values it doesn't list unchanged.
+- Targets that the target family doesn't allow, or that break its constraints, are dropped.
+- Edges from a variant to itself are dropped.
+- The `mirror` flag is not implemented yet; rope dart doesn't need it.
 
 ```yaml
 name: Weave to butterfly via stall
@@ -384,9 +404,12 @@ To be decided in the next round of questions. Starting default:
 
 ## 9. Seed content
 
-Start small: the first seed is the rope dart **single-beat weave** and **two-beat weave** families with all their variants, plus the transitions between them. More families get added once the vocabulary holds up against these two.
+Start small: the first seed is the rope dart **single-beat weave** and **two-beat weave** families with all their variants, plus the transitions between them. More families get added once the vocabulary holds up against these two. The research report lists 23 foundational families as candidates.
 
-OPEN: the exact attributes that vary within these two weaves.
+Current seed (`npm run expand`):
+- 2 families, 24 variants each (48 total). Behind-the-back is wall plane only.
+- 7 templates: add a beat, drop a beat, reverse via stall, pass the lead, plane change via pivot, take it behind the back, change grip.
+- 288 inferred edges, 5 to 7 exits per variant.
 
 ---
 
@@ -417,11 +440,16 @@ Instead of entering every edge by hand or by template, describe each move by its
 - **Transitions are single A to B edges** in v1, no intermediate moves.
 - **Seed data is YAML in the repo** for Phase 0 and 1, imported to Postgres in Phase 2.
 - **First seed:** rope dart single-beat and two-beat weaves with all variants.
+- **Rope dart sides** are lead/anchor, with a `lead_hand` attribute (dominant / non-dominant) for swapped-lead play.
+- **Rope dart spin direction** is stored in Rope Dart Academy terms (wall: lead/anchor, wheel: down/up), shown with plain labels.
+- **Beats are counted per side** for rope dart. Poi-style names are aliases.
+- **Rope dart weave attributes** for v1: plane, spin direction, lead hand, grip, body position.
 - **Non-technical contributors:** submission flows are guided, visual and in plain language. The data model stays behind the scenes, and moderators handle the mapping.
 - **Visual appeal** is a goal. A dedicated design pass comes in Phase 4, but the frontend structure must allow it.
 
 ### Open
-- Rope dart attribute vocabulary, especially hand/side values and what "per hand" means for a single-prop tool.
+- Whether the seed transitions (especially "pass the lead" mid-weave and "change grip") match how people really move between weaves. The research could only read search snippets, not full pages.
+- Next rope dart families to add.
 - Stack choice (section 7).
 - Mobile layout of the local view.
 - Which embed platforms to support, given looping and start/end time limits.

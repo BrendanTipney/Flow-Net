@@ -1,0 +1,10 @@
+slug: change-grip
+name: Change grip
+description: |
+  Bring the anchor hand onto the rope to weave two-handed, or let go and
+  weave one-handed.
+difficulty: 1
+technique_tags: [grip]
+rules:
+  grip:
+    map: { one_handed: two_handed, two_handed: one_handed }

@@ -1,0 +1,54 @@
+# Rope dart: prop definition and attribute vocabulary.
+# Sides are named lead (dominant) and anchor, not left and right, so a
+# left-handed spinner's version of a move is the same node.
+# See docs/research/rope-dart-vocabulary.md for where these terms come from.
+
+slug: rope-dart
+name: Rope dart
+handedness: distinct
+
+attributes:
+  - key: plane
+    label: Plane
+    question: Which plane is the dart spinning in?
+    scope: move
+    values:
+      - { value: wall, label: Wall plane, help: Flat in front of you, like drawing on a wall }
+      - { value: wheel, label: Wheel plane, help: Beside you, like a wheel rolling forward }
+
+  - key: spin_direction
+    label: Spin direction
+    question: Which way is the dart spinning?
+    scope: move
+    depends_on: plane
+    values_by:
+      wall:
+        - { value: lead, label: Lead spin, help: Falling towards your lead (dominant) side }
+        - { value: anchor, label: Anchor spin, help: Falling towards your anchor side }
+      wheel:
+        - { value: down, label: Forward (down spin), help: The dart falls in front of you }
+        - { value: up, label: Backward (up spin), help: The dart rises in front of you }
+
+  - key: lead_hand
+    label: Lead hand
+    question: Which hand is leading?
+    scope: move
+    values:
+      - { value: dominant, label: Dominant hand, help: Your usual lead hand }
+      - { value: non_dominant, label: Non-dominant hand, help: Your other hand takes the lead }
+
+  - key: grip
+    label: Grip
+    question: How many hands are on the rope?
+    scope: move
+    values:
+      - { value: one_handed, label: One-handed, help: The lead hand does the work, the anchor holds the tail }
+      - { value: two_handed, label: Two-handed, help: Both hands work the rope together }
+
+  - key: body_position
+    label: Body position
+    question: Where is the move happening?
+    scope: move
+    values:
+      - { value: front, label: In front }
+      - { value: behind_back, label: Behind the back }

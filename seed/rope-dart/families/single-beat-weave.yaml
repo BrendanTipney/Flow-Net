@@ -1,0 +1,18 @@
+slug: single-beat-weave
+name: Single-beat weave
+aliases: [1-beat weave, figure 8, rope dart figure 8, 2-beat weave (poi counting)]
+description: |
+  The dart makes one full rotation on one side of the body, crosses to the
+  other side for one rotation, then crosses back. One beat per side.
+  Poi spinners count the whole cycle, so they would call this a 2-beat weave.
+difficulty: 1
+tags: [weave, foundation]
+attribute_space:
+  plane: [wall, wheel]
+  spin_direction: any
+  lead_hand: any
+  grip: any
+  body_position: any
+constraints:
+  - when: { body_position: behind_back }
+    require: { plane: wall }

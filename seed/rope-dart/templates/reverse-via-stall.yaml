@@ -1,0 +1,11 @@
+slug: reverse-via-stall
+name: Reverse via stall
+# to_family omitted: stays in the same family
+description: |
+  Stall the dart (a soft, slowed reversal) and carry on weaving with the
+  spin going the other way.
+difficulty: 2
+technique_tags: [stall]
+rules:
+  spin_direction:
+    map: { lead: anchor, anchor: lead, down: up, up: down }

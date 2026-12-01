@@ -1,0 +1,10 @@
+slug: add-a-beat
+name: Add a beat
+from_family: single-beat-weave
+to_family: two-beat-weave
+description: |
+  Hold the dart on one side for an extra rotation before crossing, then keep
+  two rotations on each side.
+difficulty: 1
+technique_tags: [timing]
+rules: {}   # everything else stays the same
