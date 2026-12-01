@@ -13,8 +13,8 @@ attributes:
     question: Which plane is the dart spinning in?
     scope: move
     values:
-      - { value: wall, label: Wall plane, help: Flat in front of you, like drawing on a wall }
-      - { value: wheel, label: Wheel plane, help: Beside you, like a wheel rolling forward }
+      - { value: wall, label: Wall plane, help: "Flat in front of you, like drawing on a wall" }
+      - { value: wheel, label: Wheel plane, help: "Beside you, like a wheel rolling forward" }
 
   - key: spin_direction
     label: Spin direction
@@ -23,27 +23,27 @@ attributes:
     depends_on: plane
     values_by:
       wall:
-        - { value: lead, label: Lead spin, help: Falling towards your lead (dominant) side }
-        - { value: anchor, label: Anchor spin, help: Falling towards your anchor side }
+        - { value: lead, label: Lead spin, help: "Falling towards your lead (dominant) side" }
+        - { value: anchor, label: Anchor spin, help: "Falling towards your anchor side" }
       wheel:
-        - { value: down, label: Forward (down spin), help: The dart falls in front of you }
-        - { value: up, label: Backward (up spin), help: The dart rises in front of you }
+        - { value: down, label: Forward (down spin), help: "The dart falls in front of you" }
+        - { value: up, label: Backward (up spin), help: "The dart rises in front of you" }
 
   - key: lead_hand
     label: Lead hand
     question: Which hand is leading?
     scope: move
     values:
-      - { value: dominant, label: Dominant hand, help: Your usual lead hand }
-      - { value: non_dominant, label: Non-dominant hand, help: Your other hand takes the lead }
+      - { value: dominant, label: Dominant hand, help: "Your usual lead hand" }
+      - { value: non_dominant, label: Non-dominant hand, help: "Your other hand takes the lead" }
 
   - key: grip
     label: Grip
     question: How many hands are on the rope?
     scope: move
     values:
-      - { value: one_handed, label: One-handed, help: The lead hand does the work, the anchor holds the tail }
-      - { value: two_handed, label: Two-handed, help: Both hands work the rope together }
+      - { value: one_handed, label: One-handed, help: "The lead hand does the work, the anchor holds the tail" }
+      - { value: two_handed, label: Two-handed, help: "Both hands work the rope together" }
 
   - key: body_position
     label: Body position

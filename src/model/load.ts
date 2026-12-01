@@ -78,6 +78,16 @@ export function validateSeed({ prop, families, templates }: Seed): string[] {
     } else if (!a.values?.length) {
       problems.push(`${where}: needs values`);
     }
+    const valueLists = a.values_by ? Object.values(a.values_by) : [a.values ?? []];
+    for (const v of valueLists.flat()) {
+      const extra = Object.keys(v).filter((k) => !['value', 'label', 'help'].includes(k));
+      if (typeof v.value !== 'string' || typeof v.label !== 'string') {
+        problems.push(`${where}: every value needs a value and a label`);
+      }
+      if (extra.length) {
+        problems.push(`${where}: value ${v.value} has unexpected fields (${extra.join(', ')}); quote text that contains commas`);
+      }
+    }
     keys.add(a.key);
   }
 

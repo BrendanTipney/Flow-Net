@@ -5,7 +5,8 @@
   "scripts": {
     "expand": "node scripts/expand.ts",
     "test": "node --test src/**/*.test.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:site": "node scripts/build-site.ts"
   },
   "dependencies": {
     "yaml": "^2.9.1"

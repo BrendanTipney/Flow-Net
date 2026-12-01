@@ -22,3 +22,10 @@ npm run typecheck
 ```
 
 The expanded graph is written to `build/<prop>.graph.json`.
+
+## Explorer site
+
+`npm run build:site` builds a single-page explorer into `build/site/index.html`
+(open it straight in a browser). Every push to `main` publishes it to GitHub
+Pages at https://brendantipney.github.io/Flow-Net/ via
+`.github/workflows/pages.yml`.
