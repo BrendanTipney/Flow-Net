@@ -1,5 +1,5 @@
 // Validates a prop's seed YAML, expands it into variants and inferred edges,
-// prints the size of the graph and writes it to build/<prop>.graph.json.
+// prints the size of the graph and writes it to .cache/<prop>.graph.json.
 //
 //   npm run expand                      # rope-dart, summary only
 //   npm run expand -- poi               # another prop
@@ -7,8 +7,8 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadSeed, SeedError } from '../src/model/load.ts';
-import { expandSeed } from '../src/model/expand.ts';
+import { loadSeed, SeedError } from '../src/lib/model/load.ts';
+import { expandSeed } from '../src/lib/model/expand.ts';
 
 const args = process.argv.slice(2);
 const propSlug = args.find((a) => !a.startsWith('--')) ?? 'rope-dart';
@@ -66,8 +66,8 @@ if (list) {
   }
 }
 
-mkdirSync('build', { recursive: true });
-const file = join('build', `${propSlug}.graph.json`);
+mkdirSync('.cache', { recursive: true });
+const file = join('.cache', `${propSlug}.graph.json`);
 writeFileSync(
   file,
   JSON.stringify(

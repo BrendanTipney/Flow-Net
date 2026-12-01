@@ -1,31 +1,35 @@
 # Flow-Net
 
-A network of flow arts moves. Each node is a move, each edge a transition.
-See `docs/spec.md` for the full spec.
+A map of flow arts moves. Each node is a move, each edge a transition.
+Live at https://brendantipney.github.io/Flow-Net/ and specified in `docs/spec.md`.
 
-## Phase 0: data model sandbox
+## What's here
 
-Seed data lives in `seed/<prop>/` as YAML:
+- `seed/<prop>/`: the move data as YAML (vocabulary, families, transition templates, clips)
+- `src/lib/model/`: the rule engine that validates the seed and expands it into variants and transitions
+- `src/routes/`, `src/lib/components/`: the SvelteKit app (animated graph view, list view, clip player and editor)
+- `scripts/expand.ts`: prints the size of the graph
 
-- `prop.yaml`: the attribute vocabulary
-- `families/*.yaml`: move families, their attribute spaces and constraints
-- `templates/*.yaml`: transition templates
+## Commands
 
-Requires Node 22.18 or later (runs TypeScript directly).
+Requires Node 22.18 or later.
 
 ```
 npm install
-npm run expand                       # validate and expand rope dart, print graph size
+npm run dev                          # local dev server
+npm run expand                       # validate the seed and print graph size
 npm run expand -- rope-dart --list   # also list every variant and its exits
-npm test
-npm run typecheck
+npm test                             # model tests
+npm run check                        # type and Svelte checks
+npm run build                        # static site into dist/
 ```
 
-The expanded graph is written to `build/<prop>.graph.json`.
+Every push to `main` runs the tests and publishes the site to GitHub Pages
+(`.github/workflows/pages.yml`).
 
-## Explorer site
+## Editing clips
 
-`npm run build:site` builds a single-page explorer into `build/site/index.html`
-(open it straight in a browser). Every push to `main` publishes it to GitHub
-Pages at https://brendantipney.github.io/Flow-Net/ via
-`.github/workflows/pages.yml`.
+Clips live in `seed/rope-dart/media.yaml`. On the site, "Edit clip" lets you
+trim a clip's loop. Until accounts arrive (Phase 2) the trim is saved in your
+browser only; the editor shows the `start` / `end` lines to paste into
+`media.yaml` to make it permanent.

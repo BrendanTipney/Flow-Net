@@ -46,6 +46,8 @@ export interface Family {
   /** Which values of each attribute the family allows. 'any' = all values. */
   attribute_space: Record<string, string[] | 'any'>;
   constraints: Constraint[];
+  /** The variant shown when someone opens the family. Partial is fine. */
+  default_attrs?: Attrs;
 }
 
 export type Rule =
@@ -68,10 +70,28 @@ export interface Template {
   technique_tags: string[];
 }
 
+export interface Media {
+  /** Stable id, derived from the url and target if not given. */
+  id: string;
+  /** A family slug, a variant id (family/attrsKey), or a template slug. */
+  target: string;
+  kind: 'video_embed' | 'image';
+  url: string;
+  title?: string;
+  credit?: string;
+  /** Loop start and end in seconds. null = whole video. */
+  start: number | null;
+  end: number | null;
+  is_primary: boolean;
+  verified: boolean;
+  note?: string;
+}
+
 export interface Seed {
   prop: Prop;
   families: Family[];
   templates: Template[];
+  media: Media[];
 }
 
 export type Attrs = Record<string, string>;
@@ -82,6 +102,8 @@ export interface Variant {
   family: string;
   attrs: Attrs;
   attrsKey: string;
+  /** URL-friendly key: the attribute values in vocabulary order. */
+  slug: string;
   displayName: string;
 }
 

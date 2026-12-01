@@ -4,15 +4,24 @@
   "type": "module",
   "scripts": {
     "expand": "node scripts/expand.ts",
-    "test": "node --test src/**/*.test.ts",
-    "typecheck": "tsc --noEmit",
-    "build:site": "node scripts/build-site.ts"
+    "test": "node --test 'src/**/*.test.ts'",
+    "typecheck": "npm run check",
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
   },
   "dependencies": {
     "yaml": "^2.9.1"
   },
   "devDependencies": {
+    "@sveltejs/adapter-static": "^3.0.11",
+    "@sveltejs/kit": "^2.70.4",
+    "@sveltejs/vite-plugin-svelte": "^5.1.1",
     "@types/node": "^22.20.7",
-    "typescript": "^5.9.3"
+    "svelte": "^5.59.2",
+    "svelte-check": "^4.7.9",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6"
   }
 }

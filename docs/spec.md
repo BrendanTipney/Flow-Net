@@ -432,6 +432,8 @@ Nice later: path finder, saved sequences/combos, random walk practice mode, voic
 - A few real clips in the seed to prove the clip experience.
 - Data loaded from the seed YAML. No accounts. Offline caching.
 
+Status: built. The site has the animated graph view (main) and list view, attribute switches, a visited trail, offline caching, and a YouTube clip player with looping, slow motion, mirroring, practice mode and a clip editor for trimming. Clip trims are saved per browser until Phase 2; the editor shows the lines to paste into `seed/rope-dart/media.yaml`. Vimeo support and a faint on-graph trail are still to do.
+
 **Phase 2: accounts and submissions**
 - Postgres import of the seed, auth, submission forms, duplicate checks, "My submissions".
 

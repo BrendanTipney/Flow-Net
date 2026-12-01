@@ -3,7 +3,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
-import type { Constraint, Family, Match, Prop, Rule, Seed, Template } from './types.ts';
+import type { Constraint, Family, Match, Media, Prop, Rule, Seed, Template } from './types.ts';
 
 export class SeedError extends Error {
   problems: string[];
@@ -42,10 +42,28 @@ export function loadSeed(dir: string): Seed {
     ...data,
     rules: data.rules ?? {},
   }));
-  const seed = { prop, families, templates };
+  const mediaPath = join(dir, 'media.yaml');
+  const media: Media[] = existsSync(mediaPath)
+    ? ((readYaml(mediaPath) ?? []) as any[]).map((m) => ({
+        kind: 'video_embed',
+        start: null,
+        end: null,
+        is_primary: false,
+        verified: false,
+        ...m,
+        id: m.id ?? mediaId(m.target, m.url),
+      }))
+    : [];
+  const seed = { prop, families, templates, media };
   const problems = validateSeed(seed);
   if (problems.length) throw new SeedError(problems);
   return seed;
+}
+
+export function mediaId(target: string, url: string): string {
+  let h = 0;
+  for (const c of `${target}|${url}`) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0;
+  return 'm' + (h >>> 0).toString(36);
 }
 
 /** Every value the vocabulary knows for an attribute, across all branches. */
@@ -56,7 +74,7 @@ function allValues(prop: Prop, key: string): Set<string> {
   return new Set(lists.flat().map((v) => v.value));
 }
 
-export function validateSeed({ prop, families, templates }: Seed): string[] {
+export function validateSeed({ prop, families, templates, media = [] }: Seed): string[] {
   const problems: string[] = [];
   const keys = new Set<string>();
 
@@ -124,6 +142,25 @@ export function validateSeed({ prop, families, templates }: Seed): string[] {
       checkMatch(`${where} constraint ${i + 1}`, c.require);
       checkMatch(`${where} constraint ${i + 1}`, c.forbid);
     });
+  }
+
+  for (const f of families) {
+    for (const [k, v] of Object.entries(f.default_attrs ?? {})) {
+      const space = f.attribute_space?.[k];
+      if (space === undefined) problems.push(`family ${f.slug}: default_attrs uses ${k}, which the family doesn't have`);
+      else if (!allValues(prop, k).has(v) || (space !== 'any' && !space.includes(v))) {
+        problems.push(`family ${f.slug}: default_attrs ${k}=${v} isn't allowed`);
+      }
+    }
+  }
+
+  const templateSlugs = new Set(templates.map((t) => t.slug));
+  for (const m of media) {
+    const where = `media ${m.url}`;
+    const fam = m.target?.split('/')[0];
+    if (!m.target || !(slugs.has(fam) || templateSlugs.has(m.target))) problems.push(`${where}: unknown target ${m.target}`);
+    if (!/^https:\/\//.test(m.url ?? '')) problems.push(`${where}: url must start with https://`);
+    if (m.start != null && m.end != null && m.end <= m.start) problems.push(`${where}: end must be after start`);
   }
 
   for (const t of templates) {

@@ -16,3 +16,9 @@ attribute_space:
 constraints:
   - when: { body_position: behind_back }
     require: { plane: wall }
+default_attrs:
+  plane: wall
+  spin_direction: lead
+  lead_hand: dominant
+  grip: one_handed
+  body_position: front

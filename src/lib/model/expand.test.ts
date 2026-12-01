@@ -57,6 +57,7 @@ test('templates apply keep, map and any, and drop invalid targets', () => {
   const f = fam('a', { constraints: [{ when: { pos: 'behind' }, require: { plane: 'wall' } }] });
   const seed: Seed = {
     prop,
+    media: [],
     families: [f],
     templates: [
       { slug: 'rev', name: 'rev', rules: { spin: { map: { cw: 'ccw', ccw: 'cw', fwd: 'back', back: 'fwd' } } }, description: '', difficulty: 1, technique_tags: [] },
@@ -75,6 +76,7 @@ test('templates apply keep, map and any, and drop invalid targets', () => {
 test('validation catches unknown attributes and values', () => {
   const seed: Seed = {
     prop,
+    media: [],
     families: [fam('a', { attribute_space: { plane: ['floor'], colour: 'any' } as any })],
     templates: [{ slug: 't', name: 't', to_family: 'nope', rules: { spin: { set: 'sideways' } }, description: '', difficulty: 1, technique_tags: [] }],
   };

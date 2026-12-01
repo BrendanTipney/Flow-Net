@@ -93,6 +93,7 @@ function makeVariant(prop: Prop, family: Family, attrs: Attrs): Variant {
     family: family.slug,
     attrs,
     attrsKey: attrsKey(attrs),
+    slug: familyAttributes(prop, family).map((a) => attrs[a.key]).join('-'),
     displayName: displayName(prop, family, attrs),
   };
 }
