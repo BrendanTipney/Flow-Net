@@ -15,6 +15,20 @@ Decisions marked OPEN are still undecided. Section 11 logs the decisions made so
 - Link to tutorials for moves and transitions.
 - Grow the content mostly through community submissions, with a review step so the data stays accurate.
 - Work well on phones. Many spinners will use it at practice with a phone propped up.
+- Look good. The app should be visually appealing, not just functional (see section 1.1).
+- Make adding moves easy for people who aren't technical (see section 1.1).
+
+### 1.1 Design principles
+
+**Most users are not technical.** Spinners are not developers, and the attribute model, templates and constraint rules must never leak into the contributor experience. In practice:
+- Adding a new move or transition is a guided, step by step flow in plain language ("Which plane is it in?" with pictures or short clips of each option), never a form full of attribute codes or YAML-like fields.
+- Users pick from visual choices where possible (thumbnails, icons, example clips) rather than typing values.
+- Pasting a video link is enough to attach a clip. The app works out the platform and embed, and lets the user trim the start and end by scrubbing, not by typing seconds.
+- Duplicate checks and validation errors are phrased as friendly suggestions ("This looks like the 2-beat weave, is it a version of that?"), not rejections.
+- Moderators deal with the technical side (mapping a submission onto families, attributes and templates). A submission can be loosely structured and get tidied up in review.
+- Every contributor flow is tested on a phone.
+
+**Visual appeal matters.** The graph and move pages should feel polished and inviting, with a clear visual identity, smooth transitions when moving between nodes, and attractive rendering of the graph. Early phases can be plain, but the structure (component library, theming, design tokens) should be chosen so that a dedicated visual polish pass in a later phase doesn't need a rewrite.
 
 ## 2. Non-goals for v1
 
@@ -360,6 +374,8 @@ To be decided in the next round of questions. Starting default:
 
 **Phase 4: polish and growth**
 - Full map with filters, help wanted list, trusted-user auto-approve, dead link checker, notifications, path finder.
+- Visual design pass: visual identity, graph styling, animations between nodes, polished move pages (section 1.1).
+- Usability testing of the submission flow with non-technical spinners.
 
 **Phase 5: more props**
 - Poi first (vocabulary in section 4.1 is the starting point), then staff, hoop, etc.
@@ -368,7 +384,9 @@ To be decided in the next round of questions. Starting default:
 
 ## 9. Seed content
 
-OPEN: the list of the first 8 to 10 rope dart families. This list should be written before the vocabulary is frozen, since it is the best test of the family/variant rule and the attribute set.
+Start small: the first seed is the rope dart **single-beat weave** and **two-beat weave** families with all their variants, plus the transitions between them. More families get added once the vocabulary holds up against these two.
+
+OPEN: the exact attributes that vary within these two weaves.
 
 ---
 
@@ -398,10 +416,12 @@ Instead of entering every edge by hand or by template, describe each move by its
 - **Edge confidence:** approved template edges show as inferred (dashed); confirmed or clipped edges show solid.
 - **Transitions are single A to B edges** in v1, no intermediate moves.
 - **Seed data is YAML in the repo** for Phase 0 and 1, imported to Postgres in Phase 2.
+- **First seed:** rope dart single-beat and two-beat weaves with all variants.
+- **Non-technical contributors:** submission flows are guided, visual and in plain language. The data model stays behind the scenes, and moderators handle the mapping.
+- **Visual appeal** is a goal. A dedicated design pass comes in Phase 4, but the frontend structure must allow it.
 
 ### Open
 - Rope dart attribute vocabulary, especially hand/side values and what "per hand" means for a single-prop tool.
-- First 8 to 10 rope dart families.
 - Stack choice (section 7).
 - Mobile layout of the local view.
 - Which embed platforms to support, given looping and start/end time limits.
