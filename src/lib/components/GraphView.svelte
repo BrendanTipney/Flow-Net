@@ -11,10 +11,19 @@
     current: Variant;
     direction: 'out' | 'in';
     selected: string | null;
+    /** Moves visited so far, oldest first. */
+    visited?: string[];
     onselect: (id: string | null) => void;
     ontravel: (id: string) => void;
   }
-  let { graph, current, direction, selected, onselect, ontravel }: Props = $props();
+  let { graph, current, direction, selected, visited = [], onselect, ontravel }: Props = $props();
+
+  const visitedSet = $derived(new Set(visited));
+  /** The move just before this one in the trail. */
+  const cameFrom = $derived.by(() => {
+    for (let i = visited.length - 1; i >= 0; i--) if (visited[i] !== current.id) return visited[i];
+    return null;
+  });
 
   interface GNode {
     id: string;
@@ -283,13 +292,16 @@
         opacity={n.o * (selected !== null && selected !== n.id && n.role === 'ring' ? 0.45 : 1)}
         role="button"
         tabindex={n.role === 'leaving' ? -1 : 0}
-        aria-label={n.role === 'center' ? `Current move: ${graph.variant.get(n.id)?.displayName}` : `${n.sub}: ${n.lines.join(', ')}`}
+        aria-label={n.role === 'center' ? `Current move: ${graph.variant.get(n.id)?.displayName}` : `${n.sub}: ${n.lines.join(', ')}${cameFrom === n.id ? ' (you came from here)' : visitedSet.has(n.id) ? ' (visited)' : ''}`}
         aria-pressed={n.role === 'ring' ? selected === n.id : undefined}
         onclick={() => activate(n)}
         onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), activate(n))}
       >
         <circle class="hit" r={Math.max(n.r, 30)} />
         {#if selected === n.id}<circle class="pulse" r={n.r + 6} style:stroke={n.color} />{/if}
+        {#if n.role === 'ring' && visitedSet.has(n.id)}
+          <circle class="visited" class:from={cameFrom === n.id} r={n.r + 5} />
+        {/if}
         <circle class="disc" r={n.r} style:fill={n.color} />
         {#if n.role === 'center'}
           {#each n.lines as line, i}
@@ -300,6 +312,12 @@
           {@const total = n.lines.length + (sharedIds.has(n.id) ? 0 : 1)}
           {@const y0 = above ? -n.r - 10 - (total - 1) * 14 : n.r + 15}
           <circle class="core" r={n.r * 0.38} />
+          {#if cameFrom === n.id}
+            <g class="badge" transform="translate(-25 {above ? n.r + 14 : -n.r - 13})">
+              <rect x="-6" y="-9" width="62" height="17" rx="8.5" />
+              <text x="25" y="3.5">came from</text>
+            </g>
+          {/if}
           {#each n.lines as line, i}
             <text class="rlabel" y={y0 + i * 14}>{line}</text>
           {/each}
@@ -341,6 +359,10 @@
   .clabel { fill: var(--accent-text); font-weight: 700; font-size: 13px; }
   .rlabel { fill: var(--text); font-size: 12px; font-weight: 600; }
   .sublabel { fill: var(--muted); font-size: 10.5px; }
+  .visited { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 3; opacity: 0.6; }
+  .visited.from { stroke-dasharray: none; stroke-width: 2; opacity: 0.9; }
+  .badge rect { fill: var(--accent); }
+  .badge text { fill: var(--accent-text); font-size: 10px; font-weight: 650; }
   .comet { fill: var(--accent); filter: drop-shadow(0 0 8px var(--accent)); }
   @media (prefers-reduced-motion: reduce) {
     .edge.sel, .pulse { animation: none; }

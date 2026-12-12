@@ -110,7 +110,7 @@
   </div>
 
   {#if prefs.view === 'graph'}
-    <GraphView {graph} current={v} direction={prefs.direction} {selected} onselect={(id) => (selected = id)} ontravel={travel} />
+    <GraphView {graph} current={v} direction={prefs.direction} {selected} visited={trail.ids} onselect={(id) => (selected = id)} ontravel={travel} />
 
     {#if selTemplate && selVariant}
       {#key selected}
@@ -130,7 +130,7 @@
         </div>
       {/key}
     {:else}
-      <p class="hint small muted">Tap a move to see the transition. Tap it again to go there. Dashed lines are inferred and not yet confirmed.</p>
+      <p class="hint small muted">Tap a move to see the transition. Tap it again to go there. Dashed lines are inferred and not yet confirmed. Circled moves are ones you've already visited.</p>
     {/if}
   {:else}
     {#each groups as [slug, ids] (slug)}

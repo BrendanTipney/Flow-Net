@@ -13,7 +13,7 @@
   let { media, exact = true, emptyText = 'No clip yet' }: Props = $props();
 
   const trim = $derived(media ? (clipEdits.edits[media.id] ?? { start: media.start, end: media.end }) : null);
-  const controllable = $derived(media ? platform(media.url) === 'youtube' : false);
+  const controllable = $derived(media ? ['youtube', 'vimeo'].includes(platform(media.url)) : false);
   let practice = $state(false);
   let editing = $state(false);
   let wakeLock: any = null;
